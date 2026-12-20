@@ -1,0 +1,46 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  const stories = await getCollection('stories');
+  return stories.map((story) => ({
+    params: { id: story.id },
+    props: { story },
+  }));
+}
+
+const { story } = Astro.props;
+const { Content } = await render(story);
+const { title, date, location, summary, cover, tags } = story.data;
+
+const p = (n) => String(n).padStart(2, '0');
+const when = `${p(date.getUTCDate())}.${p(date.getUTCMonth() + 1)}.${date.getUTCFullYear()}`;
+---
+
+<Layout title={`${title} · Latent`}>
+    <article class="article">
+    <a class="readlink" href="/stories">← ALL STORIES</a>
+    <header class="article-head">
+      <span class="kicker">{[location, when].filter(Boolean).join(' · ')}</span>
+      <h1>{title}</h1>
+      {summary && <p class="dek">{summary}</p>}
+      {tags.length > 0 && (
+        <div class="tags">{tags.map((t) => <span>{t}</span>)}</div>
+      )}
+    </header>
+
+    {cover && (
+      <figure class="article-cover" style="margin:0">
+        <Image src={cover} alt={title} width={1400} />
+      </figure>
+    )}
+
+    <div class="article-body">
+      <Content />
+    </div>
+
+    <a class="readlink" href="/stories">← ALL STORIES</a>
+  </article>
+</Layout>

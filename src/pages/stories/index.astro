@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+const stories = (await getCollection('stories')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const p = (n) => String(n).padStart(2, '0');
+const fmt = (d) => `${p(d.getUTCDate())}.${p(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`;
+---
+
+<Layout title="Stories · Latent">
+  <h1 class="page-title">Stories</h1>
+  <div class="list">
+    {stories.map((s) => (
+      <a class="list-item" href={`/stories/${s.id}`}>
+        <span class="mono">{[s.data.location, fmt(s.data.date)].filter(Boolean).join(' · ')}</span>
+        <h2>{s.data.title}</h2>
+        {s.data.summary && <p>{s.data.summary}</p>}
+      </a>
+    ))}
+  </div>
+</Layout>
