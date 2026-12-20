@@ -1,11 +1,70 @@
 ---
-import Welcome from '../components/Welcome.astro';
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const byDate = (a, b) => b.data.date.valueOf() - a.data.date.valueOf();
+const stories = (await getCollection('stories')).sort(byDate);
+const moments = (await getCollection('moments')).sort(byDate);
+
+const fmt = (d) => {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getUTCDate())}.${p(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`;
+};
+
+const cover = stories[0];
+const heroImage = cover?.data.cover ?? moments[0]?.data.photo;
+const alsoIn = stories.slice(1, 3);
+const recent = moments.slice(0, 3);
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="Latent">
+  <section class="masthead">
+    <h1>Latent</h1>
+    <p>A living archive · Photographs &amp; stories</p>
+  </section>
+
+  {cover && (
+    <section class="hero">
+      <figure class="hero-photo" style="margin:0">
+        <div class="frame">
+          {heroImage && <Image src={heroImage} alt={cover.data.title} width={1200} />}
+          <span class="stamp">{fmt(cover.data.date)}</span>
+        </div>
+        <figcaption class="mono">
+          {[cover.data.location, fmt(cover.data.date)].filter(Boolean).join(' · ')}
+        </figcaption>
+      </figure>
+
+      <div class="hero-text">
+        <span class="kicker">Cover story</span>
+        <h2>{cover.data.title}</h2>
+        {cover.data.summary && <p>{cover.data.summary}</p>}
+        <a class="readlink" href={`/stories/${cover.id}`}>READ THE STORY →</a>
+
+        {alsoIn.length > 0 && (
+          <>
+            <div class="divider"></div>
+            <span class="mono">Also in this issue</span>
+            <div class="also">
+              {alsoIn.map((s) => <div><a href={`/stories/${s.id}`}>{s.data.title}</a></div>)}
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  )}
+
+  {recent.length > 0 && (
+    <section class="moments">
+      {recent.map((m) => (
+        <figure class="moment" style="margin:0">
+          <Image src={m.data.photo} alt={m.data.title} width={800} />
+          <p class="mono">
+            {[fmt(m.data.date), m.data.location].filter(Boolean).join(' · ')}
+          </p>
+        </figure>
+      ))}
+    </section>
+  )}
 </Layout>
