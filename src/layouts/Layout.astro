@@ -1,6 +1,9 @@
 ---
 import '../styles/global.css';
-const { title = 'Latent' } = Astro.props;
+const {
+  title = 'Latent',
+  description = 'A living archive of photographs, stories, and small moments.',
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -9,6 +12,13 @@ const { title = 'Latent' } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <!-- Want the site unlisted from search engines? Remove the two dashes-comment markers around the next line. -->
+    <!-- <meta name="robots" content="noindex" /> -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%231b6f8f'/><text x='16' y='24' font-size='22' text-anchor='middle' fill='%23f4c95d' font-family='Georgia'>L</text></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -19,7 +29,7 @@ const { title = 'Latent' } = Astro.props;
   <body>
     <div class="page">
       <header class="topbar mono">
-                <a href="/">← Latent · Vol. 1 · Winter 2026</a>
+        <a href="/">← Latent · Vol. 1 · Winter 2026</a>
         <nav>
           <a href="/stories">Stories</a>
           <a href="/moments">Moments</a>
@@ -31,7 +41,7 @@ const { title = 'Latent' } = Astro.props;
       <slot />
       <footer class="footer mono">
         <span>Latent · Est. 2026</span>
-        <span>Browse the archive by year →</span>
+        <a href="/archive">Browse the archive by year →</a>
       </footer>
     </div>
   </body>

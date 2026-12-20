@@ -1,0 +1,28 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+const entries = (await getCollection('journal')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const rendered = await Promise.all(
+  entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content }))
+);
+
+const p = (n) => String(n).padStart(2, '0');
+const fmt = (d) => `${p(d.getUTCDate())}.${p(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`;
+---
+
+<Layout title="Journal · Latent">
+  <h1 class="page-title">Journal</h1>
+  {rendered.length === 0 && <p class="empty">No entries yet.</p>}
+  <div>
+    {rendered.map(({ entry, Content }) => (
+      <article class="journal-entry">
+        <span class="mono">{fmt(entry.data.date)}</span>
+        <h2>{entry.data.title}</h2>
+        <div class="body"><Content /></div>
+      </article>
+    ))}
+  </div>
+</Layout>

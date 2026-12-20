@@ -1,0 +1,88 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const [stories, moments, journal] = await Promise.all([
+  getCollection('stories'),
+  getCollection('moments'),
+  getCollection('journal'),
+]);
+
+const items = [
+  ...stories.map((e) => ({ type: 'Story', title: e.data.title, date: e.data.date, place: e.data.location ?? '', tags: e.data.tags, href: `/stories/${e.id}` })),
+  ...moments.map((e) => ({ type: 'Moment', title: e.data.title, date: e.data.date, place: e.data.location ?? '', tags: e.data.tags, href: '/moments' })),
+  ...journal.map((e) => ({ type: 'Journal', title: e.data.title, date: e.data.date, place: '', tags: e.data.tags, href: '/journal' })),
+].sort((a, b) => b.date.valueOf() - a.date.valueOf());
+
+const years = [...new Set(items.map((i) => i.date.getUTCFullYear()))];
+
+const p = (n) => String(n).padStart(2, '0');
+const fmt = (d) => `${p(d.getUTCDate())}.${p(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`;
+---
+
+<Layout title="Archive · Latent" description="Every story, moment, and journal entry, organized by year.">
+  <h1 class="page-title">Archive</h1>
+
+  <div class="archive-tools">
+    <input id="q" type="search" placeholder="Search titles, places, tags…" aria-label="Search the archive" />
+    <div class="chips" id="types">
+      <button type="button" data-type="all" class="on">All</button>
+      <button type="button" data-type="Story">Stories</button>
+      <button type="button" data-type="Moment">Moments</button>
+      <button type="button" data-type="Journal">Journal</button>
+    </div>
+  </div>
+
+  {items.length === 0 && <p class="empty">Nothing here yet.</p>}
+
+  {years.map((year) => (
+    <section data-year>
+      <h2 class="year-title">{year}</h2>
+      {items.filter((i) => i.date.getUTCFullYear() === year).map((i) => (
+        <a
+          class="arch-row"
+          href={i.href}
+          data-type={i.type}
+          data-text={[i.title, i.place, i.tags.join(' '), i.type].join(' ').toLowerCase()}
+        >
+          <span class="mono">{fmt(i.date)}</span>
+          <span class="arch-title">{i.title}</span>
+          <span class="mono">{[i.type, i.place].filter(Boolean).join(' · ')}</span>
+        </a>
+      ))}
+    </section>
+  ))}
+
+  <p class="empty" id="none" hidden>Nothing matches that search.</p>
+
+  <script>
+    const q = document.getElementById('q');
+    const chips = document.querySelectorAll('#types button');
+    let type = 'all';
+
+    function apply() {
+      const term = q.value.trim().toLowerCase();
+      let shown = 0;
+      document.querySelectorAll('.arch-row').forEach((row) => {
+        const ok =
+          (type === 'all' || row.dataset.type === type) &&
+          (!term || row.dataset.text.includes(term));
+        row.hidden = !ok;
+        if (ok) shown++;
+      });
+      document.querySelectorAll('[data-year]').forEach((s) => {
+        s.hidden = !s.querySelector('.arch-row:not([hidden])');
+      });
+      document.getElementById('none').hidden = shown > 0;
+    }
+
+    q.addEventListener('input', apply);
+    chips.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        type = btn.dataset.type;
+        chips.forEach((b) => b.classList.toggle('on', b === btn));
+        apply();
+      })
+    );
+  </script>
+</Layout>

@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+
+const moments = (await getCollection('moments')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const p = (n) => String(n).padStart(2, '0');
+const fmt = (d) => `${p(d.getUTCDate())}.${p(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`;
+---
+
+<Layout title="Moments · Latent">
+  <h1 class="page-title">Moments</h1>
+  {moments.length === 0 && <p class="empty">No moments yet.</p>}
+  <div class="moments-grid">
+    {moments.map((m) => (
+      <figure>
+        <Image src={m.data.photo} alt={m.data.caption ?? m.data.title} width={1000} />
+        <figcaption>
+          <span class="mono">{[fmt(m.data.date), m.data.location].filter(Boolean).join(' · ')}</span>
+          {m.data.caption && <p>{m.data.caption}</p>}
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</Layout>
